@@ -2,25 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' https: data:; media-src 'self'; connect-src https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZIGZOO</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <title>ZIGZOO — Independent General Store & P2P Co-Shopping</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" integrity="sha384-PPIZEGYM1v8zp5Py7UjFb79S58UeqCL9pYVnVPURKEqvioPROaVAJKKLzvH2rDnI" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body id="body">
 
   <!-- =====================================================
        STICKY NAVBAR + CATEGORIES BAR
        ===================================================== -->
   <div class="top-sticky-header">
     <header class="navbar">
-      <div class="logo-section">
+      <div class="logo-section" id="logoHomeBtn" role="button" tabindex="0">
         <div class="logo-box">Z</div>
         <div class="text-sec">
           <p class="name-text">ZIGZOO</p>
@@ -30,24 +29,31 @@
 
       <div class="search-sec">
         <i id="search-icon" class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" class="search-input" placeholder="search whatever you want....">
-        <button type="button" class="search-btn">SEARCH</button>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="search headphones, consoles, books, laptops....">
+        <button type="button" id="globalSearchBtn" class="search-btn">SEARCH</button>
       </div>
 
       <div class="nav-btn-container">
-        <button type="button" class="refresh-btn">
+        <!-- Modified Refresh Button -> Launches Zero-Backend P2P Co-Shopping Room -->
+        <button type="button" class="refresh-btn p2p-trigger-btn" id="openP2pBtn" aria-label="Open P2P Co-Shopping Room" title="Launch P2P Co-Shopping Room">
           <i class="fa-solid fa-rotate"></i>
+          <span class="p2p-btn-label">CO-SHOP</span>
+          <span class="p2p-live-dot" id="p2pNavDot" hidden></span>
         </button>
+
         <button type="button" class="AI-btn">ASK ZIGGY</button>
+
         <button type="button" class="cart-btn">
           <i class="fa-solid fa-bag-shopping bag-icon"></i>
           <span>BAG</span>
           <span class="bag-badge" id="bagBadgeCount">0</span>
         </button>
-        <button type="button" class="settings-btn">
-          <i class="fa-solid fa-gear"></i>
+
+        <button type="button" class="settings-btn" id="ThemeBtn" aria-label="Toggle Dark Theme">
+          <i class="fa-solid fa-circle-half-stroke"></i>
         </button>
-        <button type="button" class="profile-btn">
+
+        <button type="button" class="profile-btn" aria-label="Profile">
           <span class="coin-inner">X</span>
           <span class="status-dot"></span>
         </button>
@@ -55,11 +61,11 @@
     </header>
 
     <div class="categories" id="categoryBar">
-      <button type="button" class="cat-btn active" data-category="For you">For you</button>
+      <button type="button" class="cat-btn active" data-category="Home">Home</button>
       <button type="button" class="cat-btn" data-category="Electronics">Electronics</button>
       <button type="button" class="cat-btn" data-category="Mobiles">Mobiles</button>
       <button type="button" class="cat-btn" data-category="Laptops">Laptops</button>
-      <button type="button" class="cat-btn" data-category="Home">Home</button>
+      <button type="button" class="cat-btn" data-category="Utilities">Utilities</button>
       <button type="button" class="cat-btn" data-category="Fashion">Fashion</button>
       <button type="button" class="cat-btn" data-category="Beauty">Beauty</button>
       <button type="button" class="cat-btn" data-category="Books">Books</button>
@@ -68,13 +74,12 @@
   </div>
 
   <!-- =====================================================
-       1. "FOR YOU" HOMEPAGE VIEW (ALL HOME SECTIONS INSIDE)
+1. "HOME" HOMEPAGE VIEW (ALL HOME SECTIONS INSIDE)
        ===================================================== -->
-  <div id="forYouView">
+  <div id="homeView">
 
     <!-- HERO FRAME -->
     <section class="hero-frame">
-      <!-- 1. Left Video Section -->
       <div class="hero-left-panel">
         <video
           id="scrollVideo"
@@ -86,9 +91,8 @@
         ></video>
       </div>
 
-      <!-- 2. Right Column -->
       <div class="hero-right-col">
-        <div class="hero-right-card">
+        <div class="hero-right-card" id="heroProductCard">
           <img src="image-1.png" alt="Iphonee Duo" class="hero-product-img" />
           <div class="hero-product-bar">
             <span class="hero-product-title">Iphonee Duo</span>
@@ -99,7 +103,7 @@
       </div>
     </section>
 
-    <!-- TOP DEALS SECTION -->
+    <!-- TOP DEALS SECTION (Populated by ZIGZOO_STORE) -->
     <section class="deals-section">
       <div class="deals-header">
         <h2>TOP DEALS</h2>
@@ -108,110 +112,7 @@
           <button type="button" id="nextBtn" class="nav-btn active"><i class="fa-solid fa-arrow-right"></i></button>
         </div>
       </div>
-
-      <div class="deals-track" id="dealsTrack">
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 01</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 02</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 03</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 04</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 05</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="deal-card">
-          <div class="card-img-box" style="background: #F5B800;">
-            <span class="badge red">-35% OFF</span>
-            <img src="headphones.png" alt="Over-Ear Studio Pro">
-          </div>
-          <div class="card-meta">
-            <span>AUDIO // 06</span>
-            <span>★ 4.9</span>
-          </div>
-          <h3>Over-Ear Studio Pro</h3>
-          <p>32-hour battery, warm analog soundstage &amp; plush earcups.</p>
-          <div class="card-footer">
-            <div class="price">₹2,399 <del>₹3,699</del></div>
-            <button type="button" class="bag-btn">+ BAG</button>
-          </div>
-        </article>
-      </div>
+      <div class="deals-track" id="dealsTrack"></div>
     </section>
 
     <!-- ZIGGY TERMINAL BANNER -->
@@ -237,7 +138,7 @@
       </button>
     </section>
 
-    <!-- 02 // MAKER STORIES - SPOTLIGHTS -->
+    <!-- 02 // MAKER STORIES - SPOTLIGHTS (Populated by ZIGZOO_STORE) -->
     <section class="spotlights-section">
       <div class="spotlights-header">
         <div class="spotlights-title-group">
@@ -251,65 +152,7 @@
         <span class="divider-dot"></span>
       </div>
 
-      <div class="spotlights-grid">
-        <article class="spotlight-card card-tall card-blue">
-          <div class="card-top-meta">
-            <span class="meta-badge badge-white">CRAFT &amp; CERAMICS</span>
-            <span class="meta-location">KHURJA, UP</span>
-          </div>
-          <h3 class="card-title">Artisan Stoneware &amp; Pour-Over Cups</h3>
-          <p class="card-desc">
-            Hand-thrown speckled clay vessels fired at 1200°C with food-safe matte mineral glazes.
-          </p>
-          <div class="spotlight-img-box tall-img-box">
-            <img src="your-image-1.jpg" alt="Artisan Stoneware" />
-          </div>
-          <div class="spotlight-footer">
-            <span class="card-price">From ₹399</span>
-            <button type="button" class="card-btn btn-white">ADD TO BAG &rarr;</button>
-          </div>
-        </article>
-
-        <div class="spotlights-right-stack">
-          <article class="spotlight-card card-horizontal card-white">
-            <div class="spotlight-img-box side-img-box">
-              <img src="your-image-2.jpg" alt="Warm Pinewood Desk Risers" />
-            </div>
-            <div class="card-content">
-              <div class="card-top-meta">
-                <span class="meta-badge badge-yellow">WORKSPACE EDIT</span>
-              </div>
-              <h3 class="card-title">Warm Pinewood Desk Risers</h3>
-              <p class="card-desc">
-                Solid kiln-dried pine monitor shelves paired with merino wool felt desk mats for clutter-free focus.
-              </p>
-              <div class="spotlight-footer">
-                <span class="card-price">₹649</span>
-                <button type="button" class="card-btn btn-mint">+ ADD TO BAG</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="spotlight-card card-horizontal card-peach">
-            <div class="spotlight-img-box side-img-box">
-              <img src="your-image-3.jpg" alt="Cold-Pressed Botanical Soaps" />
-            </div>
-            <div class="card-content">
-              <div class="card-top-meta">
-                <span class="meta-badge badge-yellow">APOTHECARY</span>
-              </div>
-              <h3 class="card-title">Cold-Pressed Botanical Soaps</h3>
-              <p class="card-desc">
-                Small-batch Kashmiri saffron, wild neem, and unrefined shea butter bars cured for 6 weeks.
-              </p>
-              <div class="spotlight-footer">
-                <span class="card-price">₹249</span>
-                <button type="button" class="card-btn btn-yellow">+ ADD TO BAG</button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
+      <div class="spotlights-grid"></div>
     </section>
 
     <!-- 03 // QUALITY PROTOCOL - THE ZIGZOO STANDARD -->
@@ -372,7 +215,7 @@
       <div class="essential-divider"></div>
 
       <div class="essential-grid">
-        <article class="essential-card">
+        <article class="essential-card" data-jump-cat="Pantry">
           <div class="essential-icon-box icon-gold"><span>☕</span></div>
           <div class="essential-content">
             <span class="essential-mini-tag">01 // PANTRY</span>
@@ -382,7 +225,7 @@
           </div>
         </article>
 
-        <article class="essential-card">
+        <article class="essential-card" data-jump-cat="Care">
           <div class="essential-icon-box icon-mint"><span>🧼</span></div>
           <div class="essential-content">
             <span class="essential-mini-tag">02 // CARE</span>
@@ -392,7 +235,7 @@
           </div>
         </article>
 
-        <article class="essential-card">
+        <article class="essential-card" data-jump-cat="Study &amp; Work">
           <div class="essential-icon-box icon-sky"><span>📓</span></div>
           <div class="essential-content">
             <span class="essential-mini-tag">03 // STUDY &amp; WORK</span>
@@ -402,7 +245,7 @@
           </div>
         </article>
 
-        <article class="essential-card">
+        <article class="essential-card" data-jump-cat="Healthy Bites">
           <div class="essential-icon-box icon-peach"><span>🍪</span></div>
           <div class="essential-content">
             <span class="essential-mini-tag">04 // HEALTHY BITES</span>
@@ -414,7 +257,7 @@
       </div>
     </section>
 
-    <!-- WINTER SALE BANNER -->
+    <!-- WINTER SALE BANNER (Populated by ZIGZOO_STORE) -->
     <section class="winter-banner-wrap">
       <div class="winter-banner">
         <div class="winter-watermark" aria-hidden="true">❄</div>
@@ -429,144 +272,26 @@
           <p class="winter-desc">
             Hand-loomed Kullu merino throws, single-estate Darjeeling winter flush, and insulated matte flasks—delivered with complimentary gift wrap.
           </p>
-          <button type="button" class="winter-cta-btn">GRAB WINTER BOX &mdash; ₹1,699</button>
+          <button type="button" class="winter-cta-btn">GRAB WINTER BOX &mdash; ₹1,899</button>
         </div>
 
-        <div class="winter-grid">
-          <article class="winter-card">
-            <div class="winter-card-top">
-              <span class="winter-item-emoji">🧣</span>
-              <span class="winter-price-tag">₹699</span>
-            </div>
-            <h3 class="winter-item-title">Kullu Merino Scarf</h3>
-            <p class="winter-item-sub">100% pure Himalayan hand-loomed wool</p>
-            <button type="button" class="winter-add-btn">+ ADD TO BAG</button>
-          </article>
-
-          <article class="winter-card">
-            <div class="winter-card-top">
-              <span class="winter-item-emoji">🫖</span>
-              <span class="winter-price-tag">₹549</span>
-            </div>
-            <h3 class="winter-item-title">Darjeeling Winter Flush</h3>
-            <p class="winter-item-sub">250g whole-leaf roasted amber tin</p>
-            <button type="button" class="winter-add-btn">+ ADD TO BAG</button>
-          </article>
-
-          <article class="winter-card">
-            <div class="winter-card-top">
-              <span class="winter-item-emoji">🕯️</span>
-              <span class="winter-price-tag">₹349</span>
-            </div>
-            <h3 class="winter-item-title">Cedar &amp; Clove Soy Candle</h3>
-            <p class="winter-item-sub">40-hour slow burn in amber apothecary jar</p>
-            <button type="button" class="winter-add-btn">+ ADD TO BAG</button>
-          </article>
-
-          <article class="winter-card">
-            <div class="winter-card-top">
-              <span class="winter-item-emoji">🧦</span>
-              <span class="winter-price-tag">₹399</span>
-            </div>
-            <h3 class="winter-item-title">Thermal Waffle Crew Socks</h3>
-            <p class="winter-item-sub">Thick brushed cotton-merino blend (Set of 2)</p>
-            <button type="button" class="winter-add-btn">+ ADD TO BAG</button>
-          </article>
-        </div>
+        <div class="winter-grid"></div>
       </div>
     </section>
 
-    <!-- 05 // COMPLETE CATALOG - EDITOR'S SHELF -->
+    <!-- 05 // COMPLETE CATALOG - GAMER'S ZONE (Populated by ZIGZOO_STORE) -->
     <section class="catalog-section">
       <div class="catalog-header">
         <div class="catalog-title-group">
           <span class="catalog-tag">05 // COMPLETE CATALOG</span>
-          <h2 class="catalog-heading">EDITOR'S SHELF</h2>
+          <h2 class="catalog-heading">GAMER'S ZONE</h2>
         </div>
-        <span class="catalog-subtitle">OBJECTS BUILT TO OUTLAST TRENDS</span>
+        <span class="catalog-subtitle">HIGH-FPS RIGS &amp; PRO PERIPHERALS</span>
       </div>
 
       <div class="catalog-divider"></div>
 
-      <div class="catalog-grid">
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">BOOKS</span>
-            <img src="book-cover.jpg" alt="The Design of Everyday Things" />
-          </div>
-          <h3 class="catalog-card-title">The Design of Everyday Things</h3>
-          <p class="catalog-card-desc">Don Norman's essential field manual on human-centered industrial objects.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹549</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">HOME</span>
-            <img src="desk-lamp.jpg" alt="Architect Swing Desk Lamp" />
-          </div>
-          <h3 class="catalog-card-title">Architect Swing Desk Lamp</h3>
-          <p class="catalog-card-desc">Matte powder-coated aluminum arm with warm 3000K flicker-free bulb.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹1,399</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">ELECTRONICS</span>
-            <img src="instant-camera.jpg" alt="Retro Instant Film Camera" />
-          </div>
-          <h3 class="catalog-card-title">Retro Instant Film Camera</h3>
-          <p class="catalog-card-desc">Tactile shutter button, glass 60mm lens &amp; USB-C rechargeable battery.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹4,499</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">MOBILES</span>
-            <img src="power-pack.jpg" alt="MagSnap 10,000mAh Power Pack" />
-          </div>
-          <h3 class="catalog-card-title">MagSnap 10,000mAh Power Pack</h3>
-          <p class="catalog-card-desc">Anodized slate casing with 22.5W fast PD charging &amp; braided cable.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹1,599</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">FASHION</span>
-            <img src="acetate-shades.jpg" alt="Hand-Cured Acetate Shades" />
-          </div>
-          <h3 class="catalog-card-title">Hand-Cured Acetate Shades</h3>
-          <p class="catalog-card-desc">Polarized UV400 CR-39 lenses with 5-barrel stainless steel hinges.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹1,149</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-
-        <article class="catalog-card">
-          <div class="catalog-img-wrap">
-            <span class="catalog-cat-badge">FURNITURE</span>
-            <img src="accent-stool.jpg" alt="Stackable Birch Accent Stool" />
-          </div>
-          <h3 class="catalog-card-title">Stackable Birch Accent Stool</h3>
-          <p class="catalog-card-desc">Bent-plywood studio seating finished in matte natural beeswax.</p>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">₹2,199</span>
-            <button type="button" class="catalog-bag-btn">+ BAG</button>
-          </div>
-        </article>
-      </div>
+      <div class="catalog-grid"></div>
     </section>
 
     <!-- 06 // READING ROOM - THE ZIGZOO BOOKSHELF -->
@@ -584,7 +309,7 @@
       <div class="bookshelf-grid">
         <div class="shelf-card">
           <div class="shelf-card-top">
-            <span class="shelf-pill">SHELF_A // DESIGN, BIOGRAPHY &amp; CRAFT</span>
+            <span class="shelf-pill">SHELF_A // MINDSET, WEALTH &amp; HABITS</span>
             <span class="shelf-count">06 VOLUMES</span>
           </div>
 
@@ -593,37 +318,37 @@
           <div class="spines-stage" id="bookSpines">
             <button type="button" class="book-spine spine-gold active" data-index="0">
               <span class="spine-num badge-white">01</span>
-              <span class="spine-text">EVERYDAY THINGS</span>
+              <span class="spine-text">ATOMIC HABITS</span>
               <span class="spine-dot dot-dark"></span>
             </button>
 
             <button type="button" class="book-spine spine-coral" data-index="1">
               <span class="spine-num badge-dark">02</span>
-              <span class="spine-text">WINGS OF FIRE</span>
+              <span class="spine-text">IKIGAI</span>
               <span class="spine-dot dot-gold"></span>
             </button>
 
             <button type="button" class="book-spine spine-mint" data-index="2">
               <span class="spine-num badge-white">03</span>
-              <span class="spine-text">ATOMIC HABITS</span>
+              <span class="spine-text">RICH DAD POOR DAD</span>
               <span class="spine-dot dot-dark"></span>
             </button>
 
             <button type="button" class="book-spine spine-sky" data-index="3">
               <span class="spine-num badge-white">04</span>
-              <span class="spine-text">SHOW YOUR WORK!</span>
+              <span class="spine-text">THE 7 HABITS</span>
               <span class="spine-dot dot-coral"></span>
             </button>
 
             <button type="button" class="book-spine spine-cream" data-index="4">
               <span class="spine-num badge-gold">05</span>
-              <span class="spine-text">THE CREATIVE ACT</span>
+              <span class="spine-text">THE ALCHEMIST</span>
               <span class="spine-dot dot-dark"></span>
             </button>
 
             <button type="button" class="book-spine spine-black" data-index="5">
               <span class="spine-num badge-mint">06</span>
-              <span class="spine-text">CLEAN CODE</span>
+              <span class="spine-text">PSYCHOLOGY OF MONEY</span>
               <span class="spine-dot dot-gold"></span>
             </button>
           </div>
@@ -643,22 +368,22 @@
 
         <article class="book-detail-card">
           <div class="book-detail-top">
-            <span class="book-genre-badge" id="bookGenre">INDUSTRIAL DESIGN</span>
-            <span class="book-meta-specs" id="bookSpecs">368 PAGES // PAPERBACK</span>
+            <span class="book-genre-badge" id="bookGenre">BEHAVIORAL SCIENCE</span>
+            <span class="book-meta-specs" id="bookSpecs">320 PAGES // PAPERBACK</span>
           </div>
 
           <div class="book-solid-line"></div>
 
           <div class="book-main-info">
             <div class="book-cover-frame">
-              <img id="bookCoverImg" src="book-cover.jpg" alt="The Design of Everyday Things" />
+              <img id="bookCoverImg" src="https://rukminim2.flixcart.com/image/612/612/xif0q/book/m/a/k/atomic-habits-original-imahghgc2ycfec9a.jpeg?q=70" alt="Atomic Habits" />
             </div>
 
             <div class="book-copy">
-              <span class="book-author" id="bookAuthor">DON NORMAN</span>
-              <h3 class="book-title" id="bookTitle">The Design of Everyday Things</h3>
+              <span class="book-author" id="bookAuthor">JAMES CLEAR</span>
+              <h3 class="book-title" id="bookTitle">Atomic Habits</h3>
               <p class="book-synopsis" id="bookSynopsis">
-                Why some objects delight us while others frustrate—an indispensable manual on intuitive product craft.
+                Tiny changes, remarkable results—a practical framework for building good habits and breaking bad ones.
               </p>
             </div>
           </div>
@@ -666,7 +391,7 @@
           <div class="marginalia-box">
             <span class="marginalia-tag">MARGINALIA NOTE</span>
             <p class="marginalia-quote" id="bookQuote">
-              “Good design is actually a lot harder to notice than poor design, in part because good designs fit our needs so well that the design is invisible.”
+              “You do not rise to the level of your goals. You fall to the level of your systems.”
             </p>
           </div>
 
@@ -675,7 +400,7 @@
           <div class="book-detail-footer">
             <div class="book-price-group">
               <span class="edition-label">EDITION PRICE</span>
-              <span class="edition-price" id="bookPrice">₹549</span>
+              <span class="edition-price" id="bookPrice">₹499</span>
             </div>
 
             <div class="book-action-btns">
@@ -691,27 +416,530 @@
       </div>
     </section>
 
-  </div> <!-- END OF #forYouView -->
+  </div> <!-- END OF #homeView -->
 
   <!-- =====================================================
-       2. DYNAMIC CATEGORY PAGE CONTAINER
+2. DYNAMIC CATEGORY & SEARCH RESULTS VIEW
        ===================================================== -->
   <section id="categoryView" class="category-view-section" hidden>
     <div class="category-banner-card">
       <div class="category-banner-left">
-        <span class="category-view-tag" id="catViewTag">DEPARTMENT // LAPTOPS</span>
-        <h1 class="category-view-title" id="catViewTitle">LAPTOPS &amp; WORKSTATIONS</h1>
+        <span class="category-view-tag" id="catViewTag">DEPARTMENT // UTILITIES</span>
+        <h1 class="category-view-title" id="catViewTitle">LIGHTING &amp; DAILY UTILITIES</h1>
         <p class="category-view-desc" id="catViewDesc">
-          Precision-milled ultrabooks, mechanical workstations, and studio displays tested at our hardware bench.
+          Eye-care LED study lamps, specialty Chikmagalur pour-over kits, and cooling laptop risers.
         </p>
       </div>
-      <button type="button" class="back-home-btn" id="backToForYouBtn">
-        &larr; BACK TO FOR YOU
+      <button type="button" class="back-home-btn" id="backToHomeBtn">
+        &larr; BACK TO HOME
       </button>
     </div>
 
     <div class="category-products-grid" id="categoryProductsGrid"></div>
   </section>
+
+  <!-- =====================================================
+       FOOTER & COLLECTOR'S BULLETIN SECTION
+       ===================================================== -->
+  <footer class="zigzoo-footer">
+    <div class="footer-container">
+
+      <div class="footer-top">
+        <div class="footer-newsletter-copy">
+          <span class="dispatch-badge">COLLECTOR'S BULLETIN</span>
+          <h2 class="footer-heading">Unlock insider access to limited-run hardware &amp; studio gear.</h2>
+          <p class="footer-subtext">No clutter. One curated hardware &amp; craft bulletin every Sunday.</p>
+        </div>
+
+        <form class="dispatch-form" id="dispatchForm">
+          <input
+            type="email"
+            class="dispatch-input"
+            id="dispatchInput"
+            placeholder="you@domain.com"
+            required
+            aria-label="Email address for Sunday collector bulletin"
+          />
+          <button type="submit" class="dispatch-btn" id="dispatchBtn">
+            JOIN LIST &rarr;
+          </button>
+        </form>
+      </div>
+
+      <div class="footer-dashed-divider"></div>
+
+      <div class="footer-middle">
+        <div class="footer-brand-info">
+          <div class="footer-brand-line">
+            <span class="footer-logo-text">ZIGZOO</span>
+            <span class="footer-tagline-mono">// SHOP SOLO OR SYNC LIVE WITH FRIENDS.</span>
+          </div>
+          <p class="footer-delivery-text">
+            Delivering honest craft and everyday joy across India. <span class="footer-heart">❤️</span>
+          </p>
+        </div>
+
+        <div class="footer-pills-group">
+          <a href="#" class="footer-pill-btn">FACEBOOK</a>
+          <a href="#" class="footer-pill-btn">INSTAGRAM</a>
+          <a href="#" class="footer-pill-btn">X / TWITTER</a>
+          <button type="button" class="footer-top-btn" id="backToTopBtn">
+            BACK TO TOP &uarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 ZIGZOO Independent Store. Showcase &amp; P2P Co-Shopping Demo.</span>
+        <span>ZERO-BACKEND WEBRTC ENGINE</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- =====================================================
+       ZERO-BACKEND P2P CO-SHOPPING ROOM DRAWER (WEBRTC)
+       ===================================================== -->
+  <div class="p2p-backdrop" id="p2pBackdrop" hidden>
+    <aside class="p2p-drawer" role="dialog" aria-modal="true" aria-labelledby="p2pDrawerTitle">
+      
+      <div class="p2p-topbar">
+        <div class="p2p-topbar-left">
+          <span class="p2p-os-pill">P2P_ROOM // WEBRTC</span>
+          <h2 class="p2p-drawer-title" id="p2pDrawerTitle">CO-SHOPPING LOBBY</h2>
+        </div>
+        <button type="button" class="p2p-close-btn" id="p2pCloseBtn" aria-label="Close P2P Co-Shopping Room">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p2p-body">
+        <div class="p2p-card p2p-room-card">
+          <div class="p2p-status-row">
+            <span class="p2p-conn-badge" id="p2pConnStatus">
+              <span class="p2p-dot"></span> READY // ZERO-SERVER
+            </span>
+            <span class="p2p-peer-count" id="p2pPeerLabel">SOLO SESSION</span>
+          </div>
+
+          <div class="p2p-invite-box">
+            <label for="p2pRoomUrlInput">SHAREABLE ROOM INVITE LINK</label>
+            <div class="p2p-invite-row">
+              <input type="text" id="p2pRoomUrlInput" readonly value="Generating room ID..." />
+              <button type="button" class="p2p-copy-btn" id="p2pCopyLinkBtn">
+                <i class="fa-regular fa-copy"></i> COPY
+              </button>
+            </div>
+          </div>
+
+          <div class="p2p-toggles-grid">
+            <button type="button" class="p2p-demo-btn" id="p2pDemoToggleBtn">
+              <i class="fa-solid fa-robot"></i> SIMULATE FRIEND (DEMO)
+            </button>
+            <button type="button" class="p2p-follow-btn" id="p2pFollowToggleBtn">
+              <i class="fa-solid fa-location-crosshairs"></i> FOLLOW FRIEND: OFF
+            </button>
+          </div>
+
+          <div class="p2p-telemetry-bar">
+            <span id="p2pPeerLocationText">FRIEND VIEW: NOT CONNECTED</span>
+            <span id="p2pPeerScrollText">SCROLL: 0%</span>
+          </div>
+        </div>
+
+        <!-- Split-Screen Versus Comparison & Voting -->
+        <div class="p2p-card p2p-versus-card">
+          <div class="p2p-section-head">
+            <span>⚔️ LIVE VERSUS ARENA</span>
+            <button type="button" class="p2p-mini-action" id="p2pLoadRandomVsBtn">SWAP PAIR</button>
+          </div>
+
+          <div class="p2p-consensus-banner" id="p2pConsensusBanner" hidden>
+            <div class="consensus-text">
+              🎉 <strong>CONSENSUS WINNER:</strong> <span id="consensusWinnerName">Item</span>
+            </div>
+            <button type="button" class="consensus-add-btn" id="consensusAddWinnerBtn">
+              + ADD WINNER TO SHARED BAG
+            </button>
+          </div>
+
+          <div class="p2p-vs-grid" id="p2pVsGrid"></div>
+        </div>
+
+        <!-- Live P2P Chat & Emoji Reaction Bar -->
+        <div class="p2p-card p2p-chat-card">
+          <div class="p2p-section-head">
+            <span>💬 LIVE ROOM CHAT &amp; REACTIONS</span>
+            <div class="p2p-reaction-bar" id="p2pReactionBar">
+              <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+              <button type="button" class="react-btn" data-emoji="👍">👍</button>
+              <button type="button" class="react-btn" data-emoji="💸">💸</button>
+            </div>
+          </div>
+
+          <div class="p2p-chat-messages" id="p2pChatMessages">
+            <div class="p2p-chat-msg system-msg">
+              Share your link or tap <strong>Simulate Friend (Demo)</strong> to see live multiplayer cursors, category/scroll tracking, variant sync &amp; shared cart!
+            </div>
+          </div>
+
+          <form class="p2p-chat-form" id="p2pChatForm">
+            <input type="text" id="p2pChatInput" placeholder="Message your shopping partner..." autocomplete="off" />
+            <button type="submit" class="p2p-chat-send">SEND</button>
+          </form>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- FLOATING P2P MULTIPLAYER CURSOR & REACTION LAYER -->
+  <div class="p2p-peer-cursor" id="p2pPeerCursor" hidden aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#E0533C" stroke="#111111" stroke-width="2">
+      <path d="M4 2L20 10L12 13L9 21L4 2Z"/>
+    </svg>
+    <span class="p2p-peer-badge" id="p2pPeerCursorName">Friend</span>
+  </div>
+  <div class="p2p-reaction-stage" id="p2pReactionStage" aria-hidden="true"></div>
+
+  <!-- =====================================================
+       PRODUCT INSPECTOR MODAL WINDOW (WITH COLOR & EDITION VARIANTS)
+       ===================================================== -->
+  <div class="inspect-backdrop" id="inspectBackdrop" hidden>
+    <div class="inspect-window" role="dialog" aria-modal="true" aria-labelledby="inspectTitle">
+      
+      <div class="inspect-topbar">
+        <div class="inspect-topbar-left">
+          <div class="window-dots" aria-hidden="true">
+            <span class="w-dot dot-red"></span>
+            <span class="w-dot dot-yellow"></span>
+            <span class="w-dot dot-green"></span>
+          </div>
+          <span class="inspect-obj-label" id="inspectTopCategory">INSPECT_OBJ // ELECTRONICS</span>
+        </div>
+
+        <div class="inspect-topbar-right">
+          <span class="p2p-sync-pill" id="inspectSyncIndicator" hidden>🔄 P2P VARIANT SYNCED</span>
+          <span class="zoom-hint-pill">CLICK IMAGE TO TOGGLE 2.4X ZOOM</span>
+          <button type="button" class="inspect-close-btn" id="inspectCloseBtn" aria-label="Close product window">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="inspect-body">
+        <div class="inspect-left-pane">
+          <div class="inspect-img-stage" id="inspectImgStage">
+            <span class="zoom-status-pill" id="zoomStatusPill">
+              <i class="fa-solid fa-magnifying-glass-plus"></i> 1.0X // CLICK TO ZOOM
+            </span>
+
+            <img id="inspectImg" src="data:," alt="Product Preview" />
+
+            <span class="inspect-bottom-cat-pill" id="inspectBottomCategory">ELECTRONICS</span>
+          </div>
+        </div>
+
+        <div class="inspect-right-pane">
+          <div class="inspect-status-row">
+            <span class="stock-pill">&bull; IN STOCK // VERIFIED</span>
+            <span class="inspect-rating-mini" id="inspectMiniRating">&#9733; 4.9</span>
+          </div>
+
+          <h2 class="inspect-title" id="inspectTitle">Sony WH-1000XM5 ANC Headphones</h2>
+
+          <div class="inspect-price-row">
+            <span class="inspect-price" id="inspectPrice">₹24,999</span>
+            <del class="inspect-old-price" id="inspectOldPrice">₹34,990</del>
+          </div>
+
+          <p class="inspect-desc" id="inspectDesc">
+            Industry-leading noise cancellation with 8 mics, 30-hr battery &amp; LDAC Hi-Res wireless audio.
+          </p>
+
+          <!-- Synchronized Color Swatches & Edition Selector -->
+          <div class="inspect-variants-box">
+            <div class="variant-group">
+              <span class="variant-label">FINISH / COLORWAY: <strong id="selectedColorLabel">Matte Obsidian</strong></span>
+              <div class="color-swatches" id="inspectColorSwatches">
+                <button type="button" class="swatch-btn active" data-color="Matte Obsidian" style="background:#18181B;" aria-label="Matte Obsidian"></button>
+                <button type="button" class="swatch-btn" data-color="Studio Silver" style="background:#E4E4E7;" aria-label="Studio Silver"></button>
+                <button type="button" class="swatch-btn" data-color="Solar Gold" style="background:#FDB813;" aria-label="Solar Gold"></button>
+                <button type="button" class="swatch-btn" data-color="Sage Mint" style="background:#A7F3D0;" aria-label="Sage Mint"></button>
+              </div>
+            </div>
+
+            <div class="variant-group">
+              <span class="variant-label">EDITION / SPEC:</span>
+              <div class="edition-pills" id="inspectEditionPills">
+                <button type="button" class="ed-pill active" data-edition="Standard">Standard</button>
+                <button type="button" class="ed-pill" data-edition="Pro Bundle">Pro Bundle</button>
+                <button type="button" class="ed-pill" data-edition="Collector Box">Collector Box</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspect-specs-card">
+            <div class="spec-row">
+              <span class="spec-key">DISPATCH</span>
+              <span class="spec-val">24-48H EXPRESS</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">PACKAGING</span>
+              <span class="spec-val">100% KRAFT WRAP</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">RETURNS</span>
+              <span class="spec-val">7-DAY NO-FUSS</span>
+            </div>
+          </div>
+
+          <div class="inspect-modal-actions">
+            <button type="button" class="inspect-add-bag-btn" id="inspectAddBagBtn">
+              <i class="fa-solid fa-bag-shopping"></i> ADD TO SHARED BAG &mdash; <span id="inspectBtnPrice">₹24,999</span>
+            </button>
+            <button type="button" class="inspect-vs-btn" id="inspectSendToVsBtn" title="Send to P2P Versus Comparison">
+              ⚔️ SEND TO VERSUS
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SHARED P2P SHOPPING BAG DRAWER WINDOW (YOUR_BAG)
+       ===================================================== -->
+  <div class="bag-backdrop" id="bagBackdrop" hidden>
+    <aside class="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bagDrawerTitle">
+      
+      <div class="bag-topbar">
+        <div class="bag-topbar-left">
+          <span class="bag-os-pill">SHARED_BAG</span>
+          <h2 class="bag-drawer-title" id="bagDrawerTitle">STUDIO CART (<span id="bagDrawerCount">0</span>)</h2>
+        </div>
+        <button type="button" class="bag-close-btn" id="bagCloseBtn" aria-label="Close shopping bag">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bag-shipping-bar">
+        <div class="shipping-text" id="shippingStatusText">
+          Add <strong>₹999</strong> more for <strong>FREE KRAFT EXPRESS SHIPPING</strong>
+        </div>
+        <div class="shipping-track">
+          <div class="shipping-fill" id="shippingFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="bag-items-list" id="bagItemsList">
+        <div class="bag-empty-state" id="bagEmptyState">
+          <div class="empty-bag-icon">🛍️</div>
+          <h3>Your shared studio bag is empty.</h3>
+          <p>Tap <strong>+ BAG</strong> on any object, book, or winter bundle—items sync live with your co-shopping friend.</p>
+          <button type="button" class="bag-continue-btn" id="bagContinueBtn">
+            EXPLORE STORE &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="bag-footer" id="bagFooter" hidden>
+        <div class="bag-summary-rows">
+          <div class="bag-summary-row">
+            <span>PACKAGING</span>
+            <span class="kraft-free-tag">100% KRAFT // FREE</span>
+          </div>
+          <div class="bag-summary-row">
+            <span>50/50 SPLIT ESTIMATE</span>
+            <span id="bagSplitPrice">₹0 / person</span>
+          </div>
+          <div class="bag-summary-row total-row">
+            <span>SUBTOTAL</span>
+            <span class="bag-total-price" id="bagTotalPrice">₹0</span>
+          </div>
+        </div>
+
+        <div class="bag-footer-actions">
+          <button type="button" class="bag-clear-btn" id="bagClearBtn" title="Clear all items">
+            CLEAR
+          </button>
+          <button type="button" class="bag-checkout-btn" id="bagCheckoutBtn">
+            PROCEED TO CHECKOUT &rarr;
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- =====================================================
+       ZIGGY_CONCIERGE.EXE AI MODAL WINDOW
+       ===================================================== -->
+  <div class="ziggy-backdrop" id="ziggyModal" hidden>
+    <div class="ziggy-window" role="dialog" aria-modal="true" aria-labelledby="ziggyExeTitle">
+      
+      <div class="ziggy-win-header">
+        <div class="ziggy-win-left">
+          <div class="ziggy-bot-tile">
+            <span>🤖</span>
+          </div>
+          <div class="ziggy-win-titles">
+            <h2 class="ziggy-exe-title" id="ziggyExeTitle">ZIGGY_CONCIERGE.EXE</h2>
+            <span class="ziggy-ready-status">&bull; READY FOR QUERIES</span>
+          </div>
+        </div>
+
+        <button type="button" class="ziggy-close-btn" id="ziggyCloseBtn" aria-label="Close Ziggy Concierge">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="ziggy-solid-divider"></div>
+
+      <div class="ziggy-chat-feed" id="ziggyChatFeed">
+        <div class="ziggy-msg bot-msg">
+          Namaste! 👋 I am <strong>Ziggy</strong>. Ask me for winter hamper ideas, headphone specs, or delivery timelines.
+        </div>
+      </div>
+
+      <div class="ziggy-prompts-section">
+        <span class="quick-prompts-label">QUICK PROMPTS:</span>
+        <div class="quick-prompts-row" id="ziggyQuickPrompts">
+          <button type="button" class="prompt-pill pill-gold" data-prompt="Winter gifts?">
+            ❄️ Winter gifts?
+          </button>
+          <button type="button" class="prompt-pill pill-sky" data-prompt="Studio Pro?">
+            🎧 Studio Pro?
+          </button>
+          <button type="button" class="prompt-pill pill-mint" data-prompt="Delivery time?">
+            🚚 Delivery time?
+          </button>
+        </div>
+      </div>
+
+      <div class="ziggy-solid-divider"></div>
+
+      <form class="ziggy-input-form" id="ziggyForm">
+        <input
+          type="text"
+          class="ziggy-text-input"
+          id="ziggyInput"
+          placeholder="Type your question..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="ziggy-send-btn">SEND</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MEMBER PROFILE DRAWER WINDOW
+       ===================================================== -->
+  <div class="profile-backdrop" id="profileBackdrop" hidden>
+    <aside class="profile-drawer" role="dialog" aria-modal="true" aria-labelledby="profileDrawerTitle">
+      
+      <div class="profile-topbar">
+        <div class="profile-topbar-left">
+          <span class="profile-dot-indicator"></span>
+          <h2 class="profile-drawer-title" id="profileDrawerTitle">MEMBER PROFILE</h2>
+        </div>
+        <button type="button" class="profile-close-btn" id="profileCloseBtn" aria-label="Close member profile">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="profile-body">
+
+        <div class="profile-card profile-identity-card">
+          <div class="profile-user-row">
+            <div class="profile-big-coin">
+              <div class="profile-big-coin-inner" id="profileBigInitial">X</div>
+            </div>
+
+            <div class="profile-user-meta">
+              <div class="profile-name-line">
+                <h3 class="profile-display-name" id="profileDisplayName">Explorer X</h3>
+                <span class="zigzoo-plus-badge">ZIGZOO+</span>
+              </div>
+              <p class="profile-location-text" id="profileLocationText">Panihati, WB &bull; 700114</p>
+              <span class="member-since-badge">MEMBER SINCE 2026</span>
+            </div>
+          </div>
+
+          <div class="profile-dashed-sep"></div>
+
+          <div class="profile-inputs-grid">
+            <div class="profile-field">
+              <label for="profileHandleInput">DISPLAY HANDLE</label>
+              <input type="text" id="profileHandleInput" value="Explorer X" maxlength="24" />
+            </div>
+            <div class="profile-field">
+              <label for="profilePincodeInput">DELIVERY PINCODE</label>
+              <input type="text" id="profilePincodeInput" value="700114" maxlength="6" />
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card profile-stats-card">
+          <div class="p-stat-row">
+            <span class="p-stat-key">MEMBERSHIP TIER</span>
+            <span class="p-stat-val">ZIGZOO+ COLLECTOR</span>
+          </div>
+          <div class="p-stat-row">
+            <span class="p-stat-key">EXPRESS SHIPPING</span>
+            <span class="p-stat-val val-green">ACTIVE (FREE &gt; ₹499)</span>
+          </div>
+          <div class="p-stat-row">
+            <span class="p-stat-key">REWARD STAMPS</span>
+            <span class="p-stat-val val-coral">04 / 05 STAMPS</span>
+          </div>
+        </div>
+
+        <div class="profile-card profile-option-card">
+          <div class="currency-row">
+            <div class="currency-copy">
+              <h4 class="option-card-title">Store Currency</h4>
+              <span class="currency-rate-sub">LIVE: $1 = ₹93.15 &bull; €1 = ₹100.58</span>
+            </div>
+
+            <div class="currency-btn-group" id="currencyBtnGroup">
+              <button type="button" class="curr-btn active" data-currency="INR">₹ INR</button>
+              <button type="button" class="curr-btn" data-currency="USD">$ USD</button>
+              <button type="button" class="curr-btn" data-currency="EUR">€ EUR</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card profile-option-card">
+          <div class="courier-header">
+            <h4 class="option-card-title">Courier Priority</h4>
+            <span class="courier-status-tag" id="courierStatusTag">METRO EXPRESS</span>
+          </div>
+
+          <div class="courier-btn-grid" id="courierBtnGroup">
+            <button type="button" class="courier-btn active" data-courier="EXPRESS" data-label="METRO EXPRESS">
+              ⚡ EXPRESS
+            </button>
+            <button type="button" class="courier-btn" data-courier="ECO-POST" data-label="CARBON-NEUTRAL KRAFT">
+              🚲 ECO-POST
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="profile-footer">
+        <button type="button" class="save-profile-btn" id="saveProfileBtn">
+          SAVE PROFILE &#10003;
+        </button>
+      </div>
+
+    </aside>
+  </div>
 
   <!-- =====================================================
        CUSTOM NEO-BRUTALIST MOUSE CURSOR
@@ -720,5 +948,11 @@
     <span class="zigzoo-cursor-dot"></span>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <!-- PeerJS for zero-backend WebRTC co-shopping -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+  <script src="store-data.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
